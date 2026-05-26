@@ -1,0 +1,6 @@
+<div class="list-group list-group-flush bg-dark rounded shadow-sm">
+    <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action bg-transparent border-secondary {% if request.endpoint == 'admin.dashboard' %}active bg-danger text-white border-danger fw-bold{% else %}text-light{% endif %}">Dashboard</a>
+    <a href="{{ url_for('admin.movies') }}" class="list-group-item list-group-item-action bg-transparent border-secondary {% if 'movie' in request.endpoint %}active bg-danger text-white border-danger fw-bold{% else %}text-light{% endif %}">Manage Movies</a>
+    <a href="{{ url_for('admin.series_list') }}" class="list-group-item list-group-item-action bg-transparent border-secondary {% if 'series' in request.endpoint or 'season' in request.endpoint or 'episode' in request.endpoint %}active bg-danger text-white border-danger fw-bold{% else %}text-light{% endif %}">Manage Series</a>
+    <a href="{{ url_for('admin.categories') }}" class="list-group-item list-group-item-action bg-transparent border-secondary {% if 'categor' in request.endpoint %}active bg-danger text-white border-danger fw-bold{% else %}text-light{% endif %}">Manage Categories</a>
+</div>

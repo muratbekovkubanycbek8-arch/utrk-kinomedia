@@ -1,0 +1,70 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<h2 class="text-white fw-bold mb-4">Обзор (Dashboard)</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-danger text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Всего Фильмов</h5>
+                        <h2 class="mb-0">{{ movies_count }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-primary text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Всего Сериалов</h5>
+                        <h2 class="mb-0">{{ series_count }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Всего Серий</h5>
+                        <h2 class="mb-0">{{ episodes_count }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Категории</h5>
+                        <h2 class="mb-0">{{ categories_count }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="text-white mt-4 mb-3">Recently Added Movies</h4>
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Year</th>
+                        <th>Added On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in movies %}
+                    <tr>
+                        <td>{{ movie.title }}</td>
+                        <td><span class="badge bg-secondary">{{ movie.category.name }}</span></td>
+                        <td>{{ movie.year }}</td>
+                        <td>{{ movie.created_at.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No movies added yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

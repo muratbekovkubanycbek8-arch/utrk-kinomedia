@@ -1,0 +1,158 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - УТРК</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: #e5e5e5; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .admin-sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #0a0a0a;
+            border-right: 1px solid #1a1a1a;
+            z-index: 1000;
+            padding-top: 2rem;
+        }
+        .admin-content {
+            margin-left: 280px;
+            padding: 2.5rem 4rem;
+            min-height: 100vh;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 28px;
+            color: #8a8a8a;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            border-left: 4px solid transparent;
+            font-size: 0.95rem;
+        }
+        .sidebar-link:hover {
+            color: #fff;
+            background-color: rgba(255,255,255,0.03);
+        }
+        .sidebar-link.active {
+            color: #fff;
+            background-color: rgba(229, 9, 20, 0.08);
+            border-left-color: #e50914;
+        }
+        .glass-card {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .table-dark {
+            background-color: transparent !important;
+            margin-bottom: 0;
+        }
+        .table-dark th {
+            background-color: rgba(0,0,0,0.4) !important;
+            border-bottom: 2px solid #222 !important;
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            padding: 1rem 1.5rem;
+        }
+        .table-dark td {
+            background-color: transparent !important;
+            border-bottom: 1px solid #1a1a1a;
+            vertical-align: middle;
+            padding: 1.25rem 1.5rem;
+            color: #ddd;
+        }
+        tr:hover td {
+            background-color: rgba(255,255,255,0.02) !important;
+        }
+        .btn-netflix {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        .btn-netflix:hover {
+            background-color: #f40612;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+        }
+        .form-control, .form-select {
+            background-color: #111 !important;
+            border: 1px solid #2a2a2a !important;
+            color: #fff !important;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2) !important;
+            border-color: #e50914 !important;
+        }
+        .form-label {
+            color: #999;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        h2.fw-bold {
+            letter-spacing: -0.5px;
+            font-weight: 800 !important;
+        }
+        @media (max-width: 992px) {
+            .admin-sidebar { transform: translateX(-100%); }
+            .admin-content { margin-left: 0; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-sidebar">
+        <div class="px-4 mb-5">
+            <h3 class="fw-bold text-danger mb-1" style="letter-spacing: 1px; font-weight: 800;">АДМИНКА</h3>
+            <span class="badge bg-dark border border-secondary text-white-50 px-2 py-1 rounded-1" style="font-size: 0.65rem; letter-spacing: 1px;">ПАНЕЛЬ УПРАВЛЕНИЯ</span>
+        </div>
+        <div class="nav flex-column">
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Обзор (Dashboard)</a>
+            <a href="{{ url_for('admin.movies') }}" class="sidebar-link {% if 'movie' in request.endpoint %}active{% endif %}">Фильмы</a>
+            <a href="{{ url_for('admin.series_list') }}" class="sidebar-link {% if 'series' in request.endpoint or 'season' in request.endpoint or 'episode' in request.endpoint %}active{% endif %}">Сериалы и Серии</a>
+            <a href="{{ url_for('admin.categories') }}" class="sidebar-link {% if 'categor' in request.endpoint %}active{% endif %}">Категории и Жанры</a>
+        </div>
+        <div class="position-absolute bottom-0 w-100 p-4">
+            <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary w-100 mb-3 fw-bold border-secondary text-white-50 hover-white">Вернуться на сайт</a>
+            <a href="{{ url_for('main.logout') }}" class="btn btn-outline-danger w-100 fw-bold">Выйти</a>
+        </div>
+    </div>
+
+    <div class="admin-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show bg-dark text-white border-secondary shadow-sm rounded-3">
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

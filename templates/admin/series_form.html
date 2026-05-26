@@ -1,0 +1,167 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="glass-card">
+            <div class="card-header bg-danger text-white border-0 py-3">
+                <h3 class="mb-0 fw-bold">{{ 'Редактировать Сериал' if series else 'Добавить Сериал' }}</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-white-50">Название</label>
+                            <input type="text" class="form-control" name="title" value="{{ series.title if series else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Категория</label>
+                            <select class="form-select" name="category_id" required>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if series and series.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Год выпуска</label>
+                            <input type="number" class="form-control" name="year" value="{{ series.year if series else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Рейтинг (0-10)</label>
+                            <input type="number" step="0.1" max="10" class="form-control" name="rating" value="{{ series.rating if series else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Страна</label>
+                            <select class="form-select" name="country">
+                                <option value="">Не указано</option>
+                                <option value="Кыргызстан" {% if series and series.country == 'Кыргызстан' %}selected{% endif %}>Кыргызстан</option>
+                                <option value="Россия" {% if series and series.country == 'Россия' %}selected{% endif %}>Россия</option>
+                                <option value="Узбекистан" {% if series and series.country == 'Узбекистан' %}selected{% endif %}>Узбекистан</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">Описание сериала</label>
+                        <textarea class="form-control" name="description" rows="4" required>{{ series.description if series else '' }}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ССЫЛКА НА ТРЕЙЛЕР</label>
+                            <input type="text" class="form-control" name="trailer_link" value="{{ series.trailer_link if series else '' }}" placeholder="https://youtube.com/...">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ПОСТЕР (URL ССЫЛКА)</label>
+                            <input class="form-control" type="url" name="poster" value="{{ series.poster if series else '' }}" placeholder="https://..." {% if not series %}required{% endif %}>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ГОРИЗОНТАЛЬНЫЙ БАННЕР (URL ССЫЛКА)</label>
+                            <input class="form-control" type="url" name="banner" value="{{ series.banner if series else '' }}" placeholder="https://...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input bg-danger border-danger" type="checkbox" id="is_featured" name="is_featured" {% if series and series.is_featured %}checked{% endif %}>
+                        <label class="form-check-label text-white" for="is_featured">Показывать на главном слайдере (Featured)</label>
+                    </div>
+
+                    <!-- Эпизоды (Episodes) Section -->
+                    <hr class="border-secondary mt-5 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="text-white mb-0">Эпизоды (Серии)</h4>
+                        <button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="addEpisode()">+ Добавить серию</button>
+                    </div>
+                    
+                    <div id="episodes-container">
+                        {% if episodes %}
+                            {% for ep in episodes %}
+                            <div class="episode-item bg-dark p-3 rounded mb-3 border border-secondary position-relative">
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" onclick="removeEpisode(this)">Удалить</button>
+                                <h6 class="text-white-50 mb-3 episode-title-label">Серия {{ ep.episode_number }}</h6>
+                                <input type="hidden" name="episode_id[]" value="{{ ep.id }}">
+                                <input type="hidden" name="episode_number[]" value="{{ ep.episode_number }}" class="ep-num-input">
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <label class="form-label text-white-50 small">Название (необязательно)</label>
+                                        <input type="text" class="form-control form-control-sm" name="episode_title[]" value="{{ ep.title }}">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <label class="form-label text-white-50 small">Постер (URL)</label>
+                                        <input type="url" class="form-control form-control-sm" name="episode_poster[]" value="{{ ep.thumbnail or '' }}">
+                                    </div>
+                                    <div class="col-md-12 mb-2">
+                                        <label class="form-label text-white-50 small">Видео (URL / iframe)</label>
+                                        <input type="text" class="form-control form-control-sm" name="episode_video[]" value="{{ ep.video_embed_code }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.series_list') }}" class="btn btn-outline-secondary px-4 fw-bold">Жок (Отмена)</a>
+                        <button type="submit" class="btn btn-danger px-5 fw-bold">Сохранить Сериал</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateEpisodeNumbers() {
+        const items = document.querySelectorAll('.episode-item');
+        items.forEach((item, index) => {
+            const num = index + 1;
+            item.querySelector('.episode-title-label').textContent = 'Серия ' + num;
+            item.querySelector('.ep-num-input').value = num;
+        });
+    }
+
+    function addEpisode() {
+        const container = document.getElementById('episodes-container');
+        const count = container.querySelectorAll('.episode-item').length;
+        const num = count + 1;
+        
+        const html = `
+            <div class="episode-item bg-dark p-3 rounded mb-3 border border-secondary position-relative">
+                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" onclick="removeEpisode(this)">Удалить</button>
+                <h6 class="text-white-50 mb-3 episode-title-label">Серия ${num}</h6>
+                <input type="hidden" name="episode_id[]" value="new">
+                <input type="hidden" name="episode_number[]" value="${num}" class="ep-num-input">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label text-white-50 small">Название (необязательно)</label>
+                        <input type="text" class="form-control form-control-sm" name="episode_title[]" value="">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label text-white-50 small">Постер (URL)</label>
+                        <input type="url" class="form-control form-control-sm" name="episode_poster[]" value="">
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label text-white-50 small">Видео (URL / iframe)</label>
+                        <input type="text" class="form-control form-control-sm" name="episode_video[]" value="" required>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    function removeEpisode(btn) {
+        if (confirm('Удалить эту серию?')) {
+            btn.closest('.episode-item').remove();
+            updateEpisodeNumbers();
+        }
+    }
+</script>
+
+{% endblock %}

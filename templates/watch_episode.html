@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0" style="margin-top: -90px;">
+    <!-- Video Player Container -->
+    <div class="bg-black w-100 d-flex justify-content-center align-items-center" style="height: 100vh;">
+        <!-- Embedded VK Video -->
+        <div class="ratio ratio-16x9 w-100 h-100" style="max-width: 100%;">
+            {{ episode.video_embed_code | safe }}
+        </div>
+        
+        <!-- Back button absolute positioned -->
+        <a href="{{ url_for('main.series', series_id=episode.season.series_id) }}" class="position-absolute top-0 start-0 m-4 text-white text-decoration-none z-3 fs-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">
+            ← Back to Series
+        </a>
+    </div>
+    
+    <!-- Episode Info below player -->
+    <div class="container-fluid px-5 py-5" style="background-color: var(--netflix-dark);">
+        <h1 class="text-white fw-bold mb-2">{{ episode.season.series.title }}</h1>
+        <h3 class="text-white-50 mb-4">{{ episode.season.title or 'Season ' ~ episode.season.season_number }} • Episode {{ episode.episode_number }}: {{ episode.title }}</h3>
+        <p class="lead text-white w-75">{{ episode.description }}</p>
+    </div>
+</div>
+
+<style>
+    /* Make sure navbar is completely transparent here so video feels full screen */
+    .navbar { display: none !important; }
+    footer { display: none !important; }
+</style>
+{% endblock %}

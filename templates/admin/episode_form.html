@@ -1,0 +1,48 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="glass-card">
+            <div class="card-header bg-danger text-white border-0 py-3">
+                <h3 class="mb-0 fw-bold">{{ 'Редактировать Серию' if episode else 'Добавить Серию' }}</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Номер серии</label>
+                            <input type="number" class="form-control" name="episode_number" value="{{ episode.episode_number if episode else '' }}" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label text-white-50">Название (необязательно)</label>
+                            <input type="text" class="form-control" name="title" value="{{ episode.title if episode else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Краткое описание (необязательно)</label>
+                        <textarea class="form-control" name="description" rows="2">{{ episode.description if episode else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">VK Видео (Ссылка)</label>
+                        <textarea class="form-control font-monospace" name="video_embed_code" rows="2" placeholder="https://vkvideo.ru/video..." required>{{ episode.video_embed_code if episode else '' }}</textarea>
+                        <div class="form-text text-white-50">Вставьте обычную ссылку на VK видео, и она автоматически станет плеером!</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">Превью / Обложка серии (URL Ссылка)</label>
+                        <input class="form-control" type="url" name="thumbnail" value="{{ episode.thumbnail if episode else '' }}" placeholder="https://...">
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.episodes', season_id=season.id) }}" class="btn btn-outline-secondary px-4 fw-bold">Жок (Отмена)</a>
+                        <button type="submit" class="btn btn-danger px-5 fw-bold">Сохранить Серию</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

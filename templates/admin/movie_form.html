@@ -1,0 +1,92 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="glass-card">
+            <div class="card-header bg-danger text-white border-0 py-3">
+                <h3 class="mb-0 fw-bold">{{ title }}</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-white-50">Название</label>
+                            <input type="text" class="form-control" name="title" value="{{ movie.title if movie else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-white-50">Категория</label>
+                            <select class="form-select" name="category_id" required>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if movie and movie.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label text-white-50">Год выпуска</label>
+                            <input type="number" class="form-control" name="year" value="{{ movie.year if movie else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-white-50">Рейтинг (0-10)</label>
+                            <input type="number" step="0.1" max="10" class="form-control" name="rating" value="{{ movie.rating if movie else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-white-50">Длительность (мин)</label>
+                            <input type="number" class="form-control" name="duration" value="{{ movie.duration if movie else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-white-50">Страна</label>
+                            <select class="form-select" name="country">
+                                <option value="">Не указано</option>
+                                <option value="Кыргызстан" {% if movie and movie.country == 'Кыргызстан' %}selected{% endif %}>Кыргызстан</option>
+                                <option value="Россия" {% if movie and movie.country == 'Россия' %}selected{% endif %}>Россия</option>
+                                <option value="Узбекистан" {% if movie and movie.country == 'Узбекистан' %}selected{% endif %}>Узбекистан</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Описание фильма</label>
+                        <textarea class="form-control" name="description" rows="4" required>{{ movie.description if movie else '' }}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ССЫЛКА НА ТРЕЙЛЕР</label>
+                            <input type="text" class="form-control" name="trailer_link" value="{{ movie.trailer_link if movie else '' }}" placeholder="https://youtube.com/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">VK ВИДЕО (ССЫЛКА)</label>
+                            <input type="text" class="form-control font-monospace" name="video_embed_code" value="{{ movie.video_embed_code if movie else '' }}" placeholder="https://vkvideo.ru/video...">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ПОСТЕР (URL ССЫЛКА)</label>
+                            <input class="form-control" type="url" name="poster" value="{{ movie.poster if movie else '' }}" placeholder="https://...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white-50 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.85rem;">ГОРИЗОНТАЛЬНЫЙ БАННЕР (URL ССЫЛКА)</label>
+                            <input class="form-control" type="url" name="banner" value="{{ movie.banner if movie else '' }}" placeholder="https://...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input bg-danger border-danger" type="checkbox" id="is_featured" name="is_featured" {% if movie and movie.is_featured %}checked{% endif %}>
+                        <label class="form-check-label text-white" for="is_featured">Показывать на главном слайдере (Featured)</label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.movies') }}" class="btn btn-outline-secondary px-4">Жок (Отмена)</a>
+                        <button type="submit" class="btn btn-danger px-5 fw-bold">Сохранить Фильм</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
